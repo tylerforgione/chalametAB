@@ -28,11 +28,11 @@ def get_from_csv(filepath):
     return df
 
 
-def download_all_years():
+def download_all_years(begin=2008, end=2025):
     """
     Download data for each year from 2017 to 2025 and save to separate CSV files
     """
-    years = list(range(2017, 2026))  # 2017 to 2025 inclusive
+    years = list(range(begin, end))  # 2017 to 2025 inclusive
 
     for year in tqdm(years, desc="Downloading yearly data"):
         try:
@@ -102,7 +102,7 @@ def filter(df):
 
 def find_sequence(df, pitch_sequence=['SL', 'KC', 'FF']):
     """
-    Finds a specific pitch sequence (slider, curverball, fastball)
+    Finds a specific pitch sequence (eg: slider, curverball, fastball)
     returns matching ABs else returns the dataframe
     """
     groups = df.groupby(['game_date', 'pitcher', 'batter', 'at_bat_number'])
@@ -116,7 +116,6 @@ def find_sequence(df, pitch_sequence=['SL', 'KC', 'FF']):
 
             if pitches == pitch_sequence:
                 descriptions = group_sorted['description'].tolist()
-                events = group_sorted['events'].tolist()
 
                 if (descriptions[0] == 'called_strike' or
                         descriptions[1] == 'swinging_strike' or
@@ -161,9 +160,12 @@ def grade_sequence(df):
 
     return grades
 
-# Main execution
+# download_all_years(2008, 2017)
+# data = get_data('2025-03-01', '2025-09-08')
+# data.to_csv('baseball_savant_2025.csv', index=False)
+
 print("Loading data from CSV...")
-df = pandas.read_csv('baseball_savant_2017.csv')
+df = pandas.read_csv('baseball_savant_2025.csv')
 
 print("Processing strikeouts...")
 df_modified = all_strikeouts(df)
@@ -178,6 +180,7 @@ result = find_sequence(filtered_df, ['SL', 'KC', 'FF'])
 if not result.empty:
     print("Matching at-bats:")
     print(result[['game_pk', 'at_bat_number']])
+    print(result[['batter', 'pitcher', 'player_name']])
 
     print("Grading sequences...")
     grades = grade_sequence(result)
